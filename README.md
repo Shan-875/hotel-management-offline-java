@@ -1,5 +1,9 @@
 # GrandStay HMS — Offline Java Hotel Management Software
 
+> **Live Working Demo (GitHub Pages — Offline-Capable):**
+> - **Offline Manual Entry Portal:** https://shan-875.github.io/hotel-management-offline-java/
+> *(Caches via Service Worker & persists in browser `localStorage` so it continues working even without internet after loading! For the pure Java 8 local server & Swing desktop app, clone the repo and run `run-offline-web.bat` or `run-offline-desktop.bat`.)*
+>
 > **College Mini Project · 100% Offline Java Edition**  
 > Built in **pure Java 8** with **zero internet requirement** and **zero external dependencies**. Staff can perform full manual entry for room bookings, guests, and check-in/check-out even when completely offline — via either a **Localhost Web Portal** (`http://localhost:8081`) or a **Java Swing Desktop GUI App**.
 

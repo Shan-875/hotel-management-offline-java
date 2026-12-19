@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GrandStay HMS — Offline Manual Entry</title>
+  <style>
+    :root{--bg:#f6f3ec;--surface:#fff;--forest:#182419;--gold:#b98e3b;--gold-soft:#f5ecda;--border:#e2dacb;--text:#1c241d;--muted:#667067}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,'Segoe UI',sans-serif;font-size:13.5px;line-height:1.45}
+    header{background:linear-gradient(120deg,#122014 0%,#262013 100%);color:#fff;padding:16px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:40px;height:40px;border-radius:10px;background:var(--gold);color:#182419;font-family:Georgia,serif;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center}
+    header h1{margin:0;font-family:Georgia,serif;font-size:21px;font-weight:600}
+    header small{color:#dfbe74;font-size:11.5px;display:block;letter-spacing:.03em}
+    .badge-off{background:var(--gold);color:#1a150a;padding:6px 13px;border-radius:99px;font-weight:700;font-size:11.5px;display:inline-flex;align-items:center;gap:6px}
+    .dot{width:8px;height:8px;border-radius:50%;background:#15803d;display:inline-block}
+    .wrap{max-width:1280px;margin:0 auto;padding:20px 22px 48px}
+    .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:18px}
+    .kpi{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:12px;padding:13px 15px;box-shadow:0 4px 14px rgba(15,36,18,.04)}
+    .kpi.green{border-left-color:#15803d}.kpi.blue{border-left-color:#1d4ed8}.kpi.red{border-left-color:#b42318}
+    .kpi span{font-size:11px;color:var(--muted);display:block;font-weight:500}.kpi strong{font-family:Georgia,serif;font-size:24px}
+    .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+    .tab{border:1px solid var(--border);background:var(--surface);color:var(--text);padding:9px 16px;border-radius:10px;font-weight:600;cursor:pointer;font-size:13px}
+    .tab:hover{background:var(--gold-soft)}.tab.active{background:var(--forest);color:#fff;border-color:var(--forest)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:15px;box-shadow:0 6px 20px rgba(15,36,18,.05)}
+    .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+    .card h3{margin:0;font-family:Georgia,serif;font-size:18px;color:var(--forest)}
+    .fg{display:grid;grid-template-columns:1fr 1fr;gap:11px}.fg .full{grid-column:1/-1}
+    label{font-size:11.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+    input,select{width:100%;padding:8px 10px;border:1px solid #d2cbb9;border-radius:8px;font-size:13px;background:#fff;outline:none}
+    input:focus,select:focus{border-color:var(--gold)}
+    .search{max-width:260px}
+    .est{background:var(--gold-soft);border:1px solid #e2cfa1;padding:9px 12px;border-radius:8px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+    .btn{border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:12.5px}.btn:hover{opacity:.9}
+    .btn-sm{padding:4px 9px;font-size:11.5px;border-radius:6px}
+    .btn-dark{background:var(--forest);color:#fff}.btn-gold{background:var(--gold);color:#1a150a}.btn-green{background:#15803d;color:#fff}.btn-red{background:#b42318;color:#fff}.btn-light{background:#ede7d9;color:var(--forest)}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:9px;border-bottom:1px solid #ebe5d8;text-align:left;vertical-align:middle}
+    th{background:#f7f2e7;font-size:11px;text-transform:uppercase;color:#5a5446;letter-spacing:.04em}tr:hover td{background:#faf8f3}
+    .pill{padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;display:inline-block}
+    .AVAILABLE,.CHECKED_OUT{background:#e7f6ec;color:#146c38}.OCCUPIED,.CHECKED_IN{background:#e6efff;color:#1d4ed8}
+    .CONFIRMED{background:#fff4df;color:#9a6006}.MAINTENANCE,.CANCELLED{background:#fce8e8;color:#b42318}.PEND{background:#fff4df;color:#9a6006}
+    .rooms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px}
+    .rtile{padding:12px 13px;border-radius:11px;border:1.5px solid var(--border)}
+    .rtile.AVAILABLE{background:#e7f6ec;border-color:#86efac}.rtile.OCCUPIED{background:#e6efff;border-color:#93c5fd}.rtile.MAINTENANCE{background:#fce8e8;border-color:#fca5a5}
+    .hide{display:none}
+    .toast{position:fixed;right:20px;bottom:20px;padding:11px 16px;border-radius:10px;font-size:13px;font-weight:600;color:#fff;background:var(--forest);border-left:4px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.25);z-index:99}
+    .toast.err{background:#7f1d1d;border-left-color:#fca5a5}
+    @media(max-width:920px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.fg{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">G</div>
+      <div>
+        <h1>GrandStay HMS · Offline Manual Entry</h1>
+        <small>100% OFFLINE-CAPABLE · Saved in Local Browser Storage · Companion Java 8 App on GitHub</small>
+      </div>
+    </div>
+    <span id="pendingBadge" class="badge-off"><span class="dot"></span> OFFLINE · 0 pending</span>
+  </header>
+
+  <div class="wrap">
+    <div id="kpis" class="kpis"></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('manual',this)">Manual Bookings &amp; Walk-In</button>
+      <button class="tab" onclick="showTab('desk',this)">Check-In / Check-Out</button>
+      <button class="tab" onclick="showTab('guests',this)">Guest Management</button>
+      <button class="tab" onclick="showTab('rooms',this)">Rooms Master</button>
+      <button class="tab" onclick="showTab('backup',this)">CSV Backup &amp; Java App</button>
+    </div>
+
+    <div id="tab-manual">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><h3>Manual Booking Entry</h3><span class="pill CONFIRMED">Saved Offline</span></div>
+          <form id="bkForm"><div class="fg">
+            <div class="full"><label>Select Guest *</label><select id="bkGuest" required></select></div>
+            <div><label>Select Room *</label><select id="bkRoom" required></select></div>
+            <div><label>Rate / Night (₹)</label><input id="bkRate" type="number" min="1" required /></div>
+            <div><label>Check-In Date *</label><input id="bkIn" type="date" required /></div>
+            <div><label>Check-Out Date *</label><input id="bkOut" type="date" required /></div>
+            <div><label>Advance Paid (₹)</label><input id="bkAdv" type="number" min="0" value="0" /></div>
+            <div><label>Payment Mode</label><select id="bkMethod"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select></div>
+            <div class="full est" id="bkEst">Estimate: —</div>
+            <div class="full"><button class="btn btn-dark" type="submit" style="width:100%">Save Offline Booking</button></div>
+          </div></form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Walk-In Quick Check-In</h3><span class="pill AVAILABLE">Auto GRC</span></div>
+          <form id="wiForm"><div class="fg">
+            <div><label>Guest Full Name *</label><input id="wiName" required placeholder="Enter name" /></div>
+            <div><label>Mobile Number *</label><input id="wiPhone" required placeholder="+91 ..." /></div>
+            <div><label>ID Proof Type</label><select id="wiIdType"><option>Aadhaar</option><option>Passport</option><option>Driving License</option><option>Voter ID</option></select></div>
+            <div><label>ID Proof Number</label><input id="wiIdNum" placeholder="Document no." /></div>
+            <div><label>Assign Room *</label><select id="wiRoom" required></select></div>
+            <div><label>Check-Out Date *</label><input id="wiOut" type="date" required /></div>
+            <div><label>Payment Now (₹)</label><input id="wiPay" type="number" min="0" value="0" /></div>
+            <div><label>Payment Method</label><select id="wiMethod"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option></select></div>
+            <div class="full"><button class="btn btn-gold" type="submit" style="width:100%">Check In Walk-In Guest Now</button></div>
+          </div></form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>All Offline Bookings</h3>
+          <input id="bkSearch" class="search" type="search" placeholder="Search ID, guest, room..." oninput="render()" />
+        </div>
+        <div style="overflow-x:auto">
+          <table><thead><tr>
+            <th>Booking</th><th>GRC</th><th>Guest</th><th>Room</th><th>Stay Dates</th><th>Source</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th><th>Actions</th>
+          </tr></thead><tbody id="bkBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-desk" class="hide">
+      <div class="card"><div class="card-head"><h3>Pending Check-Ins (Confirmed Bookings)</h3></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Booking</th><th>Guest</th><th>Room</th><th>Dates</th><th>Total</th><th>Due</th><th>Action</th></tr></thead><tbody id="arrBody"></tbody></table></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>In-House Guests (Active Stays)</h3></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Booking / GRC</th><th>Guest</th><th>Room</th><th>Dates</th><th>Total</th><th>Paid</th><th>Due</th><th>Action</th></tr></thead><tbody id="inBody"></tbody></table></div>
+      </div>
+      <div class="card"><div class="card-head"><h3>Checked-Out History</h3></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Booking / GRC</th><th>Guest</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="outBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="tab-guests" class="hide">
+      <div class="card">
+        <div class="card-head"><h3 id="gFormTitle">Add Guest Manually (Offline)</h3><button class="btn btn-light btn-sm hide" id="gCancelBtn" onclick="resetGuestForm()">Cancel Edit</button></div>
+        <form id="gForm"><input type="hidden" id="gId" /><div class="fg">
+          <div><label>Full Name *</label><input id="gName" required /></div>
+          <div><label>Mobile</label><input id="gPhone" /></div>
+          <div><label>Email</label><input id="gEmail" type="email" /></div>
+          <div><label>Type</label><select id="gType"><option>DOMESTIC</option><option>FOREIGN</option></select></div>
+          <div><label>ID Proof Type</label><select id="gIdType"><option>Aadhaar</option><option>Passport</option><option>Driving License</option><option>Voter ID</option></select></div>
+          <div><label>ID Proof Number</label><input id="gIdNum" /></div>
+          <div class="full"><label>Address / City</label><input id="gAddr" /></div>
+          <div class="full"><button class="btn btn-dark" type="submit" id="gSaveBtn">Save Guest Offline</button></div>
+        </div></form>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Guest Directory</h3><input id="gSearch" class="search" type="search" placeholder="Search name, phone, ID..." oninput="render()" /></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>ID / GRC</th><th>Name</th><th>Phone</th><th>Type / ID Proof</th><th>Address</th><th>Stays</th><th>Actions</th></tr></thead><tbody id="gBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="tab-rooms" class="hide">
+      <div class="card"><div class="card-head"><h3>Live Room Board (Offline View)</h3></div><div id="roomsGrid" class="rooms-grid"></div></div>
+      <div class="card">
+        <div class="card-head"><h3 id="rFormTitle">Add Room</h3><button class="btn btn-light btn-sm hide" id="rCancelBtn" onclick="resetRoomForm()">Cancel Edit</button></div>
+        <form id="rForm"><input type="hidden" id="rId" /><div class="fg">
+          <div><label>Room No. *</label><input id="rNum" required placeholder="305" /></div>
+          <div><label>Type</label><select id="rType"><option>Standard</option><option>Deluxe</option><option>Premium</option><option>Suite</option></select></div>
+          <div><label>Floor</label><input id="rFloor" type="number" min="1" value="1" /></div>
+          <div><label>Rate / Night (₹)</label><input id="rPrice" type="number" min="1" value="3500" /></div>
+          <div><label>Capacity</label><input id="rCap" type="number" min="1" value="2" /></div>
+          <div><label>Status</label><select id="rStatus"><option>AVAILABLE</option><option>OCCUPIED</option><option>MAINTENANCE</option></select></div>
+          <div class="full"><button class="btn btn-dark" type="submit" id="rSaveBtn">Save Room</button></div>
+        </div></form>
+      </div>
+      <div class="card"><div class="card-head"><h3>Rooms Master List</h3></div>
+        <div style="overflow-x:auto"><table><thead><tr><th>Room</th><th>Type</th><th>Floor</th><th>Rate/Night</th><th>Capacity</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <div id="tab-backup" class="hide">
+      <div class="card">
+        <h3>Offline CSV Backup &amp; Java 8 Desktop App</h3>
+        <p style="color:var(--muted);margin-top:4px">
+          This web portal caches via Service Worker so it keeps working even <b>without internet</b> once opened.
+          You can download CSV backups anytime or run the pure <b>Java 8 Offline Desktop / Localhost App</b> from the GitHub repository.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-gold" onclick="downloadCsv('bookings')">Download bookings.csv</button>
+          <button class="btn btn-dark" onclick="downloadCsv('guests')">Download guests.csv</button>
+          <button class="btn btn-light" onclick="downloadCsv('rooms')">Download rooms.csv</button>
+          <button class="btn btn-red" onclick="resetDemoData()">Reset Demo Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+
+  <script>
+    const DB_KEY = 'grandstay_offline_java_demo_v1';
+    const pad = (n) => String(n).padStart(2, '0');
+    const fmtDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return fmtDate(d); };
+    const round2 = (v) => Math.round(Number(v || 0) * 100) / 100;
+    const nights = (ci, co) => Math.max(0, Math.round((new Date(co + 'T00:00:00') - new Date(ci + 'T00:00:00')) / 86400000));
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+    function seed() {
+      const today = addDays(0);
+      const rooms = [
+        {id:'RM-101',number:'101',type:'Standard',floor:1,pricePerNight:2400,capacity:2,status:'AVAILABLE'},
+        {id:'RM-102',number:'102',type:'Standard',floor:1,pricePerNight:2400,capacity:2,status:'OCCUPIED'},
+        {id:'RM-103',number:'103',type:'Deluxe',floor:1,pricePerNight:3600,capacity:2,status:'AVAILABLE'},
+        {id:'RM-104',number:'104',type:'Deluxe',floor:1,pricePerNight:3600,capacity:3,status:'OCCUPIED'},
+        {id:'RM-105',number:'105',type:'Standard',floor:1,pricePerNight:2500,capacity:2,status:'AVAILABLE'},
+        {id:'RM-106',number:'106',type:'Deluxe',floor:1,pricePerNight:3800,capacity:3,status:'MAINTENANCE'},
+        {id:'RM-201',number:'201',type:'Deluxe',floor:2,pricePerNight:3900,capacity:2,status:'OCCUPIED'},
+        {id:'RM-202',number:'202',type:'Deluxe',floor:2,pricePerNight:3900,capacity:3,status:'AVAILABLE'},
+        {id:'RM-203',number:'203',type:'Premium',floor:2,pricePerNight:5200,capacity:3,status:'OCCUPIED'},
+        {id:'RM-204',number:'204',type:'Premium',floor:2,pricePerNight:5200,capacity:3,status:'AVAILABLE'},
+        {id:'RM-301',number:'301',type:'Premium',floor:3,pricePerNight:5600,capacity:3,status:'AVAILABLE'},
+        {id:'RM-302',number:'302',type:'Suite',floor:3,pricePerNight:8500,capacity:4,status:'OCCUPIED'},
+        {id:'RM-303',number:'303',type:'Suite',floor:3,pricePerNight:9200,capacity:4,status:'AVAILABLE'},
+      ];
+      const guests = [
+        {id:'GST-1001',fullName:'Aarav Sharma',phone:'+91 98201 11223',email:'aarav@email.com',guestType:'DOMESTIC',idProofType:'Aadhaar',idProofNumber:'4521-8890-1122',address:'Mumbai',grcNumber:'GRC-2026-001'},
+        {id:'GST-1002',fullName:'Priya Nair',phone:'+91 98450 33445',email:'priya@email.com',guestType:'DOMESTIC',idProofType:'Driving License',idProofNumber:'KA01-55678',address:'Bengaluru',grcNumber:'GRC-2026-002'},
+        {id:'GST-1003',fullName:'Rohan Kulkarni',phone:'+91 97654 77889',email:'rohan@email.com',guestType:'DOMESTIC',idProofType:'Aadhaar',idProofNumber:'7823-4412-9091',address:'Pune',grcNumber:'GRC-2026-003'},
+        {id:'GST-1004',fullName:'Elena Rostova',phone:'+44 7700 900123',email:'elena@email.co.uk',guestType:'FOREIGN',idProofType:'Passport',idProofNumber:'UK-88349210',address:'London',grcNumber:'GRC-2026-004'},
+        {id:'GST-1005',fullName:'Vikramaditya Rao',phone:'+91 99001 66778',email:'vikram@email.com',guestType:'DOMESTIC',idProofType:'Voter ID',idProofNumber:'TS-9023112',address:'Hyderabad',grcNumber:'GRC-2026-005'},
+        {id:'GST-1006',fullName:'Meera Deshmukh',phone:'+91 98222 45678',email:'meera@email.com',guestType:'DOMESTIC',idProofType:'Aadhaar',idProofNumber:'3190-5542-8871',address:'Nagpur',grcNumber:''},
+      ];
+      const mk = (id,g,r,ci,co,status,grc,paid) => {
+        const n = Math.max(1, nights(ci, co));
+        const sub = round2(n * r.pricePerNight);
+        const gst = round2(sub * 0.12);
+        const tot = round2(sub + gst);
+        return {id,guestId:g.id,guestName:g.fullName,guestPhone:g.phone,roomId:r.id,roomNumber:r.number,roomType:r.type,checkInDate:ci,checkOutDate:co,nights:n,ratePerNight:r.pricePerNight,gstPercent:12,subtotal:sub,gstAmount:gst,totalAmount:tot,amountPaid:round2(paid),balanceDue:Math.max(0,round2(tot-paid)),source:'Offline Manual',status,grcNumber:grc,dirty:true};
+      };
+      const bookings = [
+        mk('BK-1001',guests[0],rooms[1],addDays(-2),today,'CHECKED_IN','GRC-2026-001',3000),
+        mk('BK-1002',guests[1],rooms[3],addDays(-1),addDays(1),'CHECKED_IN','GRC-2026-002',4000),
+        mk('BK-1003',guests[2],rooms[6],addDays(-2),today,'CHECKED_IN','GRC-2026-003',8736),
+        mk('BK-1004',guests[3],rooms[8],addDays(-1),addDays(3),'CHECKED_IN','GRC-2026-004',10000),
+        mk('BK-1005',guests[4],rooms[11],addDays(-1),addDays(2),'CHECKED_IN','GRC-2026-005',15000),
+        mk('BK-1006',guests[5],rooms[2],today,addDays(2),'CONFIRMED','',2500),
+      ];
+      return {rooms, guests, bookings, counters:{grc:5,bk:1006,gst:1006}};
+    }
+
+    function loadDb(){try{const x=localStorage.getItem(DB_KEY);if(x)return JSON.parse(x);}catch(_){}const d=seed();saveDb(d);return d;}
+    function saveDb(d){localStorage.setItem(DB_KEY, JSON.stringify(d));}
+    let DB = loadDb();
+
+    function toast(t,err){const el=document.createElement('div');el.className='toast'+(err?' err':'');el.textContent=t;toastBox.appendChild(el);setTimeout(()=>el.remove(),3600);}
+    function showTab(id,el){['manual','desk','guests','rooms','backup'].forEach(t=>document.getElementById('tab-'+t).classList.toggle('hide',t!==id));document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+    function roomAvail(roomId,ci,co,ex){return !DB.bookings.some(b=>b.roomId===roomId&&b.id!==ex&&b.status!=='CANCELLED'&&b.status!=='CHECKED_OUT'&&ci<b.checkOutDate&&b.checkInDate<co);}
+
+    function updateEst(){
+      const n = nights(bkIn.value, bkOut.value);
+      const sub = round2(n * (+bkRate.value || 0));
+      const tot = round2(sub * 1.12);
+      bkEst.innerHTML = `<span>${n} night(s) × ₹${bkRate.value||0} + 12% GST</span><strong>Total: ₹${tot}</strong>`;
+    }
+
+    function render(){
+      const today = addDays(0);
+      const avail = DB.rooms.filter(r=>r.status==='AVAILABLE').length;
+      const occ = DB.rooms.filter(r=>r.status==='OCCUPIED').length;
+      const arrToday = DB.bookings.filter(b=>b.status==='CONFIRMED'&&b.checkInDate===today).length;
+      const balDue = round2(DB.bookings.filter(b=>b.status!=='CANCELLED'&&b.status!=='CHECKED_OUT').reduce((s,b)=>s+Math.max(0,b.totalAmount-b.amountPaid),0));
+      const pending = DB.bookings.filter(b=>b.dirty).length;
+      pendingBadge.innerHTML = `<span class="dot"></span> OFFLINE · ${pending} local entr${pending===1?'y':'ies'}`;
+
+      kpis.innerHTML =
+        `<div class="kpi"><span>Total Rooms</span><strong>${DB.rooms.length}</strong></div>` +
+        `<div class="kpi green"><span>Available</span><strong>${avail}</strong></div>` +
+        `<div class="kpi blue"><span>Occupied</span><strong>${occ}</strong></div>` +
+        `<div class="kpi"><span>Occupancy</span><strong>${DB.rooms.length?round2(occ*100/DB.rooms.length):0}%</strong></div>` +
+        `<div class="kpi"><span>Arrivals Today</span><strong>${arrToday}</strong></div>` +
+        `<div class="kpi red"><span>Balance Due</span><strong>₹${balDue}</strong></div>`;
+
+      const prevG = bkGuest.value, prevR = bkRoom.value;
+      bkGuest.innerHTML = DB.guests.map(g=>`<option value="${esc(g.id)}">${esc(g.fullName)} (${esc(g.phone)})</option>`).join('');
+      if(prevG) bkGuest.value = prevG;
+      const rOpts = DB.rooms.filter(r=>r.status!=='MAINTENANCE').map(r=>`<option value="${esc(r.id)}" data-rate="${r.pricePerNight}">Room ${esc(r.number)} — ${esc(r.type)} (₹${r.pricePerNight})</option>`).join('');
+      bkRoom.innerHTML = rOpts; wiRoom.innerHTML = rOpts;
+      if(prevR) bkRoom.value = prevR;
+      const sel = bkRoom.options[bkRoom.selectedIndex];
+      if(sel && !bkRate.dataset.touched) bkRate.value = sel.dataset.rate;
+      updateEst();
+
+      const bq = (bkSearch.value||'').toLowerCase();
+      const bl = [...DB.bookings].reverse().filter(b=>!bq||(b.id+' '+b.guestName+' '+b.roomNumber+' '+b.grcNumber+' '+b.status).toLowerCase().includes(bq));
+      bkBody.innerHTML = bl.map(b=>`<tr>
+        <td><b>${esc(b.id)}</b></td><td>${esc(b.grcNumber||'—')}</td><td>${esc(b.guestName)}</td>
+        <td>Room ${esc(b.roomNumber)}</td><td>${esc(b.checkInDate)} → ${esc(b.checkOutDate)}</td><td>${esc(b.source)}</td>
+        <td>₹${b.totalAmount}</td><td>₹${b.amountPaid}</td><td><b>₹${Math.max(0,round2(b.totalAmount-b.amountPaid))}</b></td>
+        <td><span class="pill ${esc(b.status)}">${esc(b.status)}</span></td>
+        <td>
+          ${b.status==='CONFIRMED'?`<button class="btn btn-green btn-sm" onclick="doCheckIn('${esc(b.id)}')">Check In</button> <button class="btn btn-red btn-sm" onclick="doCancel('${esc(b.id)}')">Cancel</button>`:''}
+          ${b.status==='CHECKED_IN'?`<button class="btn btn-gold btn-sm" onclick="doCheckOut('${esc(b.id)}')">Check Out</button>`:''}
+          ${b.status==='CHECKED_OUT'?`<button class="btn btn-light btn-sm" onclick="printRec('${esc(b.id)}')">Receipt</button>`:''}
+        </td></tr>`).join('') || '<tr><td colspan="11" style="text-align:center;color:#777">No bookings found.</td></tr>';
+
+      arrBody.innerHTML = DB.bookings.filter(b=>b.status==='CONFIRMED').map(b=>`<tr><td><b>${esc(b.id)}</b></td><td>${esc(b.guestName)} (${esc(b.guestPhone)})</td><td>Room ${esc(b.roomNumber)}</td><td>${esc(b.checkInDate)} → ${esc(b.checkOutDate)}</td><td>₹${b.totalAmount}</td><td>₹${Math.max(0,round2(b.totalAmount-b.amountPaid))}</td><td><button class="btn btn-green btn-sm" onclick="doCheckIn('${esc(b.id)}')">Check In Now</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#777">No pending check-ins.</td></tr>';
+      inBody.innerHTML = DB.bookings.filter(b=>b.status==='CHECKED_IN').map(b=>`<tr><td><b>${esc(b.id)}</b> · ${esc(b.grcNumber)}</td><td>${esc(b.guestName)}</td><td>Room ${esc(b.roomNumber)}</td><td>${esc(b.checkInDate)} → ${esc(b.checkOutDate)}</td><td>₹${b.totalAmount}</td><td>₹${b.amountPaid}</td><td><b>₹${Math.max(0,round2(b.totalAmount-b.amountPaid))}</b></td><td><button class="btn btn-gold btn-sm" onclick="doCheckOut('${esc(b.id)}')">Settle &amp; Check Out</button></td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:#777">No in-house guests.</td></tr>';
+      outBody.innerHTML = DB.bookings.filter(b=>b.status==='CHECKED_OUT').map(b=>`<tr><td><b>${esc(b.id)}</b> · ${esc(b.grcNumber)}</td><td>${esc(b.guestName)}</td><td>Room ${esc(b.roomNumber)}</td><td>${esc(b.checkInDate)} → ${esc(b.checkOutDate)}</td><td>₹${b.totalAmount}</td><td><span class="pill CHECKED_OUT">CHECKED OUT</span></td><td><button class="btn btn-light btn-sm" onclick="printRec('${esc(b.id)}')">Print</button> <button class="btn btn-light btn-sm" onclick="undoOut('${esc(b.id)}')">Undo</button></td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:#777">No checkout history yet.</td></tr>';
+
+      const gq = (gSearch.value||'').toLowerCase();
+      const gl = [...DB.guests].reverse().filter(g=>!gq||(g.id+' '+g.fullName+' '+g.phone+' '+g.idProofNumber).toLowerCase().includes(gq));
+      gBody.innerHTML = gl.map(g=>`<tr><td><b>${esc(g.id)}</b><br/><small>${esc(g.grcNumber||'')}</small></td><td><b>${esc(g.fullName)}</b></td><td>${esc(g.phone)}</td><td>${esc(g.guestType)} · ${esc(g.idProofType)} ${esc(g.idProofNumber)}</td><td>${esc(g.address)}</td><td>${DB.bookings.filter(b=>b.guestId===g.id&&b.status!=='CANCELLED').length}</td><td><button class="btn btn-light btn-sm" onclick="editGuest('${esc(g.id)}')">Edit</button> <button class="btn btn-red btn-sm" onclick="delGuest('${esc(g.id)}')">Delete</button></td></tr>`).join('');
+
+      roomsGrid.innerHTML = DB.rooms.map(r=>{
+        const cb = DB.bookings.find(b=>b.roomId===r.id&&b.status==='CHECKED_IN');
+        return `<div class="rtile ${esc(r.status)}"><b>Room ${esc(r.number)}</b> <span class="pill ${esc(r.status)}">${esc(r.status)}</span><div style="font-size:12px;margin-top:3px">${esc(r.type)} · Floor ${r.floor}</div><div style="font-size:12px">₹${r.pricePerNight} / night</div>${cb?`<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(0,0,0,.15);font-weight:600;font-size:12px">${esc(cb.guestName)}</div>`:''}</div>`;
+      }).join('');
+      rBody.innerHTML = DB.rooms.map(r=>`<tr><td><b>Room ${esc(r.number)}</b></td><td>${esc(r.type)}</td><td>Floor ${r.floor}</td><td>₹${r.pricePerNight}</td><td>${r.capacity}</td><td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td><td><button class="btn btn-light btn-sm" onclick="editRoom('${esc(r.id)}')">Edit</button> <button class="btn btn-red btn-sm" onclick="delRoom('${esc(r.id)}')">Delete</button></td></tr>`).join('');
+    }
+
+    bkIn.value = addDays(0); bkOut.value = addDays(1); wiOut.value = addDays(1);
+    bkRoom.addEventListener('change', (e)=>{const o=e.target.options[e.target.selectedIndex];if(o)bkRate.value=o.dataset.rate;delete bkRate.dataset.touched;updateEst();});
+    bkRate.addEventListener('input', ()=>{bkRate.dataset.touched='1';updateEst();});
+    bkIn.addEventListener('change', updateEst); bkOut.addEventListener('change', updateEst);
+
+    bkForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const g = DB.guests.find(x=>x.id===bkGuest.value), r = DB.rooms.find(x=>x.id===bkRoom.value);
+      const n = nights(bkIn.value, bkOut.value);
+      if(n<=0) return toast('Check-out date must be after check-in date.', true);
+      if(!roomAvail(r.id, bkIn.value, bkOut.value, null)) return toast('Room '+r.number+' is already booked for those dates.', true);
+      const rate = +bkRate.value, sub = round2(n*rate), gst = round2(sub*0.12), tot = round2(sub+gst), adv = Math.max(0, +bkAdv.value||0);
+      DB.bookings.push({id:'BK-'+(++DB.counters.bk),guestId:g.id,guestName:g.fullName,guestPhone:g.phone,roomId:r.id,roomNumber:r.number,roomType:r.type,checkInDate:bkIn.value,checkOutDate:bkOut.value,nights:n,ratePerNight:rate,gstPercent:12,subtotal:sub,gstAmount:gst,totalAmount:tot,amountPaid:round2(adv),balanceDue:Math.max(0,round2(tot-adv)),source:'Offline Manual',status:'CONFIRMED',grcNumber:'',dirty:true});
+      saveDb(DB); toast('Offline booking saved!'); render();
+    });
+
+    wiForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const r = DB.rooms.find(x=>x.id===wiRoom.value);
+      const ci = addDays(0), co = wiOut.value, n = nights(ci, co);
+      if(n<=0) return toast('Check-out date must be after today.', true);
+      if(!roomAvail(r.id, ci, co, null)) return toast('Room '+r.number+' is already occupied/booked.', true);
+      const grc = 'GRC-2026-'+String(++DB.counters.grc).padStart(3,'0');
+      const g = {id:'GST-'+(++DB.counters.gst),fullName:wiName.value.trim(),phone:wiPhone.value.trim(),email:'',guestType:'DOMESTIC',idProofType:wiIdType.value,idProofNumber:wiIdNum.value.trim(),address:'',grcNumber:grc};
+      DB.guests.push(g);
+      const sub = round2(n*r.pricePerNight), gst = round2(sub*0.12), tot = round2(sub+gst), pay = Math.max(0,+wiPay.value||0);
+      DB.bookings.push({id:'BK-'+(++DB.counters.bk),guestId:g.id,guestName:g.fullName,guestPhone:g.phone,roomId:r.id,roomNumber:r.number,roomType:r.type,checkInDate:ci,checkOutDate:co,nights:n,ratePerNight:r.pricePerNight,gstPercent:12,subtotal:sub,gstAmount:gst,totalAmount:tot,amountPaid:round2(pay),balanceDue:Math.max(0,round2(tot-pay)),source:'Offline Manual',status:'CHECKED_IN',grcNumber:grc,dirty:true});
+      r.status = 'OCCUPIED';
+      saveDb(DB); e.target.reset(); wiOut.value = addDays(1); toast('Walk-in checked in! GRC: '+grc); render();
+    });
+
+    function editGuest(id){const g=DB.guests.find(x=>x.id===id);if(!g)return;gId.value=g.id;gName.value=g.fullName;gPhone.value=g.phone;gEmail.value=g.email||'';gType.value=g.guestType;gIdType.value=g.idProofType||'Aadhaar';gIdNum.value=g.idProofNumber||'';gAddr.value=g.address||'';gFormTitle.textContent='Edit Guest '+g.id;gSaveBtn.textContent='Update Guest';gCancelBtn.classList.remove('hide');}
+    function resetGuestForm(){gForm.reset();gId.value='';gFormTitle.textContent='Add Guest Manually (Offline)';gSaveBtn.textContent='Save Guest Offline';gCancelBtn.classList.add('hide');}
+    gForm.addEventListener('submit',(e)=>{e.preventDefault();if(gId.value){const g=DB.guests.find(x=>x.id===gId.value);Object.assign(g,{fullName:gName.value.trim(),phone:gPhone.value.trim(),email:gEmail.value.trim(),guestType:gType.value,idProofType:gIdType.value,idProofNumber:gIdNum.value.trim(),address:gAddr.value.trim()});DB.bookings.forEach(b=>{if(b.guestId===g.id){b.guestName=g.fullName;b.guestPhone=g.phone;}});}else{DB.guests.push({id:'GST-'+(++DB.counters.gst),fullName:gName.value.trim(),phone:gPhone.value.trim(),email:gEmail.value.trim(),guestType:gType.value,idProofType:gIdType.value,idProofNumber:gIdNum.value.trim(),address:gAddr.value.trim(),grcNumber:''});}saveDb(DB);resetGuestForm();toast('Guest saved offline!');render();});
+    function delGuest(id){if(DB.bookings.some(b=>b.guestId===id&&(b.status==='CONFIRMED'||b.status==='CHECKED_IN')))return toast('Guest has active bookings.',true);if(!confirm('Delete guest '+id+'?'))return;DB.guests=DB.guests.filter(g=>g.id!==id);saveDb(DB);toast('Guest deleted.');render();}
+
+    function editRoom(id){const r=DB.rooms.find(x=>x.id===id);if(!r)return;rId.value=r.id;rNum.value=r.number;rType.value=r.type;rFloor.value=r.floor;rPrice.value=r.pricePerNight;rCap.value=r.capacity;rStatus.value=r.status;rFormTitle.textContent='Edit Room '+r.number;rSaveBtn.textContent='Update Room';rCancelBtn.classList.remove('hide');}
+    function resetRoomForm(){rForm.reset();rId.value='';rFormTitle.textContent='Add Room';rSaveBtn.textContent='Save Room';rCancelBtn.classList.add('hide');}
+    rForm.addEventListener('submit',(e)=>{e.preventDefault();if(rId.value){const r=DB.rooms.find(x=>x.id===rId.value);Object.assign(r,{number:rNum.value.trim(),type:rType.value,floor:+rFloor.value,pricePerNight:+rPrice.value,capacity:+rCap.value,status:rStatus.value});}else{DB.rooms.push({id:'RM-'+rNum.value.trim(),number:rNum.value.trim(),type:rType.value,floor:+rFloor.value,pricePerNight:+rPrice.value,capacity:+rCap.value,status:rStatus.value});}saveDb(DB);resetRoomForm();toast('Room saved offline!');render();});
+    function delRoom(id){if(DB.bookings.some(b=>b.roomId===id&&(b.status==='CONFIRMED'||b.status==='CHECKED_IN')))return toast('Room has active bookings.',true);if(!confirm('Delete room '+id+'?'))return;DB.rooms=DB.rooms.filter(r=>r.id!==id);saveDb(DB);toast('Room deleted.');render();}
+
+    function doCheckIn(id){const b=DB.bookings.find(x=>x.id===id);if(!b)return;const r=DB.rooms.find(x=>x.id===b.roomId);const g=DB.guests.find(x=>x.id===b.guestId);const idNum=prompt('Verify ID proof number (optional):',g?g.idProofNumber:'');if(idNum===null)return;const grc=b.grcNumber||'GRC-2026-'+String(++DB.counters.grc).padStart(3,'0');b.grcNumber=grc;b.status='CHECKED_IN';b.dirty=true;if(g){g.grcNumber=grc;if(idNum)g.idProofNumber=idNum;}if(r)r.status='OCCUPIED';saveDb(DB);toast('Checked in! GRC: '+grc);render();}
+    function doCheckOut(id){const b=DB.bookings.find(x=>x.id===id);if(!b)return;const due=Math.max(0,round2(b.totalAmount-b.amountPaid));const p=prompt('Final payment to collect (₹):',due);if(p===null)return;b.amountPaid=round2(b.amountPaid+(+p||0));b.balanceDue=Math.max(0,round2(b.totalAmount-b.amountPaid));b.status='CHECKED_OUT';b.dirty=true;const r=DB.rooms.find(x=>x.id===b.roomId);if(r)r.status='AVAILABLE';saveDb(DB);toast('Checked out '+id+'!');render();printRec(id);}
+    function undoOut(id){const b=DB.bookings.find(x=>x.id===id);if(!b)return;b.status='CHECKED_IN';const r=DB.rooms.find(x=>x.id===b.roomId);if(r)r.status='OCCUPIED';saveDb(DB);toast('Checkout undone.');render();}
+    function doCancel(id){if(!confirm('Cancel '+id+'?'))return;const b=DB.bookings.find(x=>x.id===id);if(b)b.status='CANCELLED';saveDb(DB);toast('Cancelled '+id);render();}
+    function printRec(id){const b=DB.bookings.find(x=>x.id===id);if(!b)return;const w=window.open('','_blank','width=680,height=600');if(!w)return;w.document.write(`<!DOCTYPE html><html><head><title>Receipt ${esc(b.id)}</title><style>body{font-family:Georgia,serif;padding:34px;color:#1c241d}h1{margin:0;color:#182419}table{width:100%;border-collapse:collapse;margin:18px 0;font-family:sans-serif;font-size:13px}td{padding:8px;border-bottom:1px solid #ddd}.tot td{font-weight:700;font-size:15px;border-top:2px solid #182419}@media print{button{display:none}}</style></head><body><h1>GrandStay Hotel (Offline)</h1><p style="font-family:sans-serif;font-size:12px;color:#666">Booking: ${esc(b.id)} · GRC: ${esc(b.grcNumber||'—')} · Guest: ${esc(b.guestName)}</p><table><tr><td>Room</td><td>Room ${esc(b.roomNumber)} (${esc(b.roomType)})</td></tr><tr><td>Dates</td><td>${esc(b.checkInDate)} to ${esc(b.checkOutDate)} (${b.nights}N)</td></tr><tr><td>Room Rent</td><td>₹${b.subtotal}</td></tr><tr><td>GST (12%)</td><td>₹${b.gstAmount}</td></tr><tr class="tot"><td>Total Bill</td><td>₹${b.totalAmount}</td></tr><tr><td>Paid</td><td>₹${b.amountPaid}</td></tr><tr><td>Balance Due</td><td>₹${Math.max(0,round2(b.totalAmount-b.amountPaid))}</td></tr></table><button onclick="window.print()">Print Receipt</button></body></html>`);w.document.close();}
+
+    function downloadCsv(kind){
+      const rows = DB[kind];
+      if(!rows||!rows.length) return toast('No data to export', true);
+      const cols = Object.keys(rows[0]);
+      const csv = [cols.join(',')].concat(rows.map(r=>cols.map(c=>`"${String(r[c]==null?'':r[c]).replace(/"/g,'""')}"`).join(','))).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+      a.download = kind + '.csv';
+      a.click();
+      toast('Downloaded ' + kind + '.csv');
+    }
+    function resetDemoData(){if(!confirm('Reset offline demo data?'))return;DB=seed();saveDb(DB);toast('Demo data reset.');render();}
+
+    if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    }
+    render();
+  </script>
+</body>
+</html>
